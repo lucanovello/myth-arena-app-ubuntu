@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntityKind {
+  CREATURE
+  DEITY
+  HERO
+  SPIRIT
+  MONSTER
+  OTHER
+}
+
+enum EdgeType {
+  FATHER
+  MOTHER
+  CHILD
+  SIBLING
+  SPOUSE
+  ENEMY
+  ALLY
+  RELATED
+}
+
+model Mythology {
+  qid            String   @id // e.g. "Q34726"
+  label          String
+  description    String?
+  sitelinks      Int?
+  isMajor        Boolean  @default(false)
+
+  // resume-friendly roster ingestion
+  rosterCursorQid String?
+  rosterDoneAt    DateTime?
+
+  entities       EntityMythology[]
+}
+
+model MythEntity {
+  qid            String   @id
+  label          String
+  description    String?
+  kind           EntityKind @default(OTHER)
+
+  // Organization: keep wide ingestion, but mark junk so it stays hidden by default.
+  isJunk         Boolean  @default(false)
+  junkReason     String?
+
+  // what WDQS said the entity "is" (useful for later classification)
+  instanceOfQids   String[] @default([])
+  instanceOfLabels String[] @default([])
+
+  // Wikipedia presence
+  wikiTitleEn     String?
+  wikiUrlEn       String?
+
+  // Media
+  imageCommons    String? // filename from P18, e.g. "Dragon.jpg"
+  imageUrl        String? // derived from imageCommons
+
+  // Keep raw claims for behind-the-scenes enrichment/debug
+  claimsJson      Json?
+  lastFetchedAt   DateTime?
+
+  mythologies     EntityMythology[]
+  abilities       EntityAbility[]
+  outgoing        RelationshipEdge[] @relation("Outgoing")
+  incoming        RelationshipEdge[] @relation("Incoming")
+  stats           DerivedStats?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isJunk])
+  @@index([kind])
+}
+
+model EntityMythology {
+  entityQid       String
+  mythologyQid    String
+  source          String? // "P1080" or "P361" etc.
+
+  entity          MythEntity @relation(fields: [entityQid], references: [qid])
+  mythology       Mythology  @relation(fields: [mythologyQid], references: [qid])
+
+  @@id([entityQid, mythologyQid])
+}
+
+model AbilityTag {
+  id            String   @id // QID if from Wikidata; else a slug for derived tags
+  label         String
+  source        String   // "wikidata:P2563" or "derived"
+  description   String?
+
+  entities      EntityAbility[]
+}
+
+model EntityAbility {
+  entityQid     String
+  abilityId     String
+  confidence    Float    @default(1.0)
+  evidence      String?  // optional
+
+  entity        MythEntity @relation(fields: [entityQid], references: [qid])
+  ability       AbilityTag @relation(fields: [abilityId], references: [id])
+
+  @@id([entityQid, abilityId])
+}
+
+model RelationshipEdge {
+  id            String   @id @default(cuid())
+  type          EdgeType
+  propertyPid   String?  // e.g. "P22" for father
+
+  fromQid       String
+  toQid         String
+
+  from          MythEntity @relation("Outgoing", fields: [fromQid], references: [qid])
+  to            MythEntity @relation("Incoming", fields: [toQid], references: [qid])
+
+  evidence      String?
+
+  @@unique([type, fromQid, toQid])
+}
+
+model DerivedStats {
+  entityQid     String  @id
+  strength      Int     @default(0)
+  stamina       Int     @default(0)
+  speed         Int     @default(0)
+  durability    Int     @default(0)
+  magic         Int     @default(0)
+  trickery      Int     @default(0)
+
+  rationale     Json?
+
+  entity        MythEntity @relation(fields: [entityQid], references: [qid])
+}

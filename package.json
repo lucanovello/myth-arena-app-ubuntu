@@ -1,0 +1,46 @@
+{
+  "name": "myth-arena",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "postinstall": "prisma generate",
+    "prisma:studio": "prisma studio",
+    "myth:seed": "tsx scripts/seedMythologies.ts",
+    "myth:major": "tsx scripts/setMajorMythologies.ts",
+    "myth:major:curated": "tsx scripts/seedMajorMythologies.ts",
+    "myth:roster": "tsx scripts/fetchRoster.ts",
+    "myth:enrich": "tsx scripts/enrichEntities.ts",
+    "myth:abilities:labels": "tsx scripts/resolveAbilityLabels.ts",
+    "myth:signals": "tsx scripts/extractAbilitySignals.ts",
+    "myth:verify": "tsx scripts/verifyDb.ts",
+    "myth:stats": "tsx scripts/deriveStats.ts",
+    "myth:classify": "tsx scripts/classifyEntities.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.3.0",
+    "@prisma/client": "^7.3.0",
+    "dotenv": "^17.2.4",
+    "next": "16.1.6",
+    "p-limit": "^7.3.0",
+    "pg": "^8.18.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/pg": "^8.16.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "prisma": "^7.3.0",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

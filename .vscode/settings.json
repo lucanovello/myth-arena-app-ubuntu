@@ -1,0 +1,20 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd /home/luca/projects/myth-arena && set -a && source \\.env && set \\+a && echo \"\\$DATABASE_URL\" && psql \"\\$\\(echo \"\\$DATABASE_URL\" \\| sed 's/\\?schema=public//'\\)\" -c 'SELECT COUNT\\(\\*\\) AS entities, SUM\\(CASE WHEN \"isJunk\" THEN 1 ELSE 0 END\\) AS junk FROM \"MythEntity\";'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/luca/projects/myth-arena && set -a && source \\.env && set \\+a && psql \"\\$\\(echo \"\\$DATABASE_URL\" \\| sed 's/\\?schema=public//'\\)\" -c 'SELECT kind, COUNT\\(\\*\\) FROM \"MythEntity\" GROUP BY 1 ORDER BY 2 DESC;'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/luca/projects/myth-arena && set -a && source \\.env && set \\+a && psql \"\\$\\(echo \"\\$DATABASE_URL\" \\| sed 's/\\?schema=public//'\\)\" -c 'SELECT COUNT\\(\\*\\) AS entities, SUM\\(CASE WHEN \"isJunk\" THEN 1 ELSE 0 END\\) AS junk, COUNT\\(\"junkReason\"\\) AS junk_with_reason FROM \"MythEntity\";'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/luca/projects/myth-arena && set -a && source \\.env && set \\+a && psql \"\\$\\(echo \"\\$DATABASE_URL\" \\| sed 's/\\?schema=public//'\\)\" -c 'SELECT \"junkReason\", COUNT\\(\\*\\) FROM \"MythEntity\" WHERE \"isJunk\"=true GROUP BY 1 ORDER BY 2 DESC;'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: myth_arena_db
+    environment:
+      POSTGRES_USER: luca
+      POSTGRES_PASSWORD: luca_pw
+      POSTGRES_DB: myth_arena
+    ports:
+      - "5433:5432"   # host:container
+    volumes:
+      - myth_arena_pgdata:/var/lib/postgresql/data
+
+volumes:
+  myth_arena_pgdata:
